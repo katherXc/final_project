@@ -18,3 +18,26 @@ export PROGDIR REMOTE LOG
 
 "$PROGDIR/check" || exit 1
 #檢查環境 失敗就結束 check程式
+
+
+#選單
+while true
+do
+    printf "=====雲端管理工具=====\n" 
+    printf "1. 列出檔案\n"
+    printf "0. 離開\n"
+    printf "請選擇："
+    read -r choice #-r當普通字
+
+    case "$choice"
+    in
+        1)printf "選項1\n" 
+            ;;
+        0)printf "謝謝使用\n"
+            exit 0;;
+
+        "") printf "請輸入選項";;
+
+        *) printf "沒有這個選項： $choice";;
+    esac
+done

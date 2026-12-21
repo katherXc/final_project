@@ -2,15 +2,19 @@
 
 
 ## 用 rclone 連 Dropbox 的選單程式
-~/final-proj/
-├── cloud         主程式：選單迴圈，依選項呼叫下面的程式   ← 寫到一半
-├── check         檢查環境（rclone、remote、transfer.log） ← 已完成
-├── list          列出雲端檔案
-├── upload        上傳檔案
-├── download      下載檔案
-├── remove        刪除雲端檔案
-├── showlog       顯示傳輸紀錄
-├── search        搜尋雲端檔案
-├── backup        一鍵備份
-├── README.txt    說明文件
-└── transfer.log  紀錄檔（check自動建立）
+   │~/final-proj/
+[ ]├── cloud         主程式：選單迴圈，依選項呼叫下面的程式   ← 寫到一半
+[x]├── check         檢查環境（rclone、remote、transfer.log）
+[ ]├── list          列出雲端檔案  ← 寫到一半
+[ ]├── upload        上傳檔案
+[ ]├── download      下載檔案
+[ ]├── remove        刪除雲端檔案
+[ ]├── showlog       顯示傳輸紀錄
+[ ]├── search        搜尋雲端檔案
+[ ]├── backup        一鍵備份
+[ ]├── README.txt    說明文件 
+[ ]└── transfer.log  紀錄檔（check自動建立）
+
+# cloud 選單
+# check 檢查環境
+# list 列出雲端檔案 
