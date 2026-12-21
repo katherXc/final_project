@@ -1,1 +1,24 @@
 #!/bin/sh
+
+printf "請輸入檔案路徑："
+read -r file
+
+file=$(echo "$file" | sed "s/^'//; s/'\$//") #去掉前後''
+
+#電腦上有沒有這個檔案
+if [ ! -f "$file" ] #-f只接受檔案 
+then
+    echo "找不到檔案"
+    exit 1
+fi
+
+printf "上傳中...\n"
+rclone copy "$file" "$REMOTE" #rclone copy "從哪裡" "到哪裡"
+
+if [ $? -ne 0 ]
+then 
+    printf "上傳失敗\n"
+    exit 1
+fi
+
+printf "上傳成功\n"
