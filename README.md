@@ -15,6 +15,6 @@
 [ ]├── README.txt    說明文件 
 [ ]└── transfer.log  紀錄檔（check自動建立）
 
-# cloud 選單
-# check 檢查環境
-# list 列出雲端檔案 
+想法
+rclone lsf --format "tsp" --separator " " "$REMOTE" 
+不要讓 rclone 直接印到畫面，先存起來，再一行一行讀

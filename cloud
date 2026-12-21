@@ -31,13 +31,12 @@ do
 
     case "$choice"
     in
-        1)printf "選項1\n" 
-            ;;
+        1) "$PROGDIR/list" ;;
         0)printf "謝謝使用\n"
             exit 0;;
 
-        "") printf "請輸入選項";;
+        "") printf "請輸入選項\n";;
 
-        *) printf "沒有這個選項： $choice";;
+        *) printf "沒有這個選項： $choice\n";;
     esac
 done
