@@ -1,1 +1,24 @@
 #!/bin/sh
+
+#先完成基本的上傳
+#後續完成列出選單 直接enter選擇
+
+printf "請輸入雲端檔案名稱："
+read -r file
+
+if [ -z "$file" ] #-z=如果 $file 裡面什麼都沒有 就是使用者沒打字
+then 
+    printf "沒有輸入檔名\n"
+    exit 1;
+fi
+
+printf "下載中..."
+rclone copy "$REMOTE$file" "$PROGDIR/downloads" #從雲端到本機
+
+if [ $? -ne 0 ]
+then
+    echo "下載失敗"
+    exit 1
+fi
+
+printf "下載成功，檔案在 $PROGDIR/downloads\n"
