@@ -10,10 +10,10 @@
 [x]├── download      下載檔案 ← 完成基本功能
 [x]├── remove        刪除雲端檔案 ← 完成基本功能
 [x]├── showlog       顯示傳輸紀錄
-[ ]├── search        搜尋雲端檔案
-[ ]├── backup        一鍵備份
+[x]├── search        搜尋雲端檔案
+[x]├── backup        一鍵備份
 [ ]├── README.txt    說明文件 ← 正在製作
-[ ]└── transfer.log  紀錄檔（check自動建立）
+[x]└── transfer.log  紀錄檔（check自動建立）
 
 想法
 list

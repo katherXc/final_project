@@ -3,14 +3,11 @@
 #第一版管理雲端下載專題v1
 
 PROGDIR=$(cd "$(dirname "$0")" && pwd)
-echo $PROGDIR
 #測試路徑
 
 REMOTE="dropbox:"
-echo $REMOTE
 
 LOG="$PROGDIR/transfer.log"
-echo $LOG
 #設定log
 
 export PROGDIR REMOTE LOG
