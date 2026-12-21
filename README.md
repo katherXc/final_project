@@ -6,15 +6,22 @@
 [ ]├── cloud         主程式：選單迴圈，依選項呼叫下面的程式   ← 寫到一半
 [x]├── check         檢查環境（rclone、remote、transfer.log）
 [ ]├── list          列出雲端檔案  ← 寫到一半
-[ ]├── upload        上傳檔案
-[ ]├── download      下載檔案
-[ ]├── remove        刪除雲端檔案
+[x]├── upload        上傳檔案 ← 完成基本功能
+[x]├── download      下載檔案 ← 完成基本功能
+[x]├── remove        刪除雲端檔案 ← 完成基本功能
 [ ]├── showlog       顯示傳輸紀錄
 [ ]├── search        搜尋雲端檔案
 [ ]├── backup        一鍵備份
-[ ]├── README.txt    說明文件 
+[ ]├── README.txt    說明文件 ← 正在製作
 [ ]└── transfer.log  紀錄檔（check自動建立）
 
 想法
+list
 rclone lsf --format "tsp" --separator " " "$REMOTE" 
 不要讓 rclone 直接印到畫面，先存起來，再一行一行讀
+
+transfer.log
+樣式範例
+2026-12-22 00:34:13 上傳 成功 /Users/boanglai/Desktop/test.txt
+2026-12-22 00:35:02 刪除 失敗 abc.txt
+
