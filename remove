@@ -1,5 +1,7 @@
 #!/bin/sh
 
+now=$(date "+%Y-%m-%d %H:%M:%S")
+
 printf "請輸入要刪除的雲端檔案名稱：\n"
 read -r file
 
@@ -25,7 +27,9 @@ rclone deletefile "$REMOTE$file"
 if [ $? -ne 0 ]
 then
     echo "刪除失敗"
+    echo "$now 刪除失敗 $file" >> "$LOG"
     exit 1
 fi
 
 echo "刪除成功"
+echo "$now 刪除成功 $file" >> "$LOG"

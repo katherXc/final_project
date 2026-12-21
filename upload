@@ -3,6 +3,7 @@
 printf "請輸入檔案路徑："
 read -r file
 
+now=$(date "+%Y-%m-%d %H:%M:%S")
 file=$(echo "$file" | sed "s/^'//; s/'\$//") #去掉前後''
 
 #電腦上有沒有這個檔案
@@ -18,7 +19,9 @@ rclone copy "$file" "$REMOTE" #rclone copy "從哪裡" "到哪裡"
 if [ $? -ne 0 ]
 then 
     printf "上傳失敗\n"
+    echo "$now 上傳失敗 $file" >> "$LOG"
     exit 1
 fi
 
 printf "上傳成功\n"
+echo "$now 上傳成功 $file" >> "$LOG"

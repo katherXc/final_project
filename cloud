@@ -43,6 +43,6 @@ do
 
         "") printf "請輸入選項\n";;
 
-        *) printf "沒有這個選項： $choice\n";;
+        *) printf "沒有這個選項：%s\n" "$choice";;
     esac
 done

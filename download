@@ -1,5 +1,7 @@
 #!/bin/sh
 
+now=$(date "+%Y-%m-%d %H:%M:%S")
+
 #先完成基本的上傳
 #後續完成列出選單 直接enter選擇
 
@@ -18,7 +20,9 @@ rclone copy "$REMOTE$file" "$PROGDIR/downloads" #從雲端到本機
 if [ $? -ne 0 ]
 then
     echo "下載失敗"
+    echo "$now 下載失敗 $file" >> "$LOG"
     exit 1
 fi
 
 printf "下載成功，檔案在 $PROGDIR/downloads\n"
+echo "$now 下傳成功 $file" >> "$LOG"
