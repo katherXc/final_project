@@ -25,4 +25,4 @@ then
 fi
 
 printf "下載成功，檔案在 $PROGDIR/downloads\n"
-echo "$now 下傳成功 $file" >> "$LOG"
+echo "$now 下載成功 $file" >> "$LOG"

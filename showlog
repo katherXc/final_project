@@ -1,0 +1,9 @@
+#!/bin/sh
+
+if [ ! -s "$LOG" ] #-s檔案存在
+then
+    echo "目前沒有紀錄"
+    exit 0
+fi
+echo "--------最近10筆紀錄--------"
+tail -n 10 "$LOG"
