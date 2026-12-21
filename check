@@ -1,0 +1,43 @@
+#!/bin/sh
+#
+# check - 檢查執行環境
+#   全部通過 → exit 0
+#   有問題   → 印出原因，exit 1
+#
+
+# 1. 檢查 rclone 有沒有裝
+# TODO
+if command -v rclone > /dev/null
+then
+    :
+else
+    echo "找不到 rclone"
+    exit 1
+fi
+
+
+# 2. 檢查 remote 有沒有設定
+# TODO
+
+if rclone listremotes | grep -q "^$REMOTE$"
+    then 
+        :
+    else
+        echo "找不到 remote : $REMOTE,請先執行 rclone config"
+        exit 1
+fi
+
+# 3. 紀錄檔不存在就建立
+# TODO
+
+if [ ! -f "$LOG" ] #沒有log就直接建立
+then 
+    > "$LOG"
+    if [ $? -ne 0 ] #不等於0就沒有這個檔案 代表沒有建立成功
+    then 
+        echo "無法建立 $LOG"
+        exit 1
+    fi
+fi
+
+exit 0
