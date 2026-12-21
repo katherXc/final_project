@@ -1,0 +1,28 @@
+#!/bin/sh
+
+printf "請輸入要備份的資料夾路徑："
+read -r file_dir
+
+name="back_$(date "+%Y%m%d_%H%M%S")"
+now=$(date "+%Y-%m-%d %H:%M:%S")
+file_dir=$(echo "$file_dir" | sed "s/^'//; s/'\$//") #去掉前後''
+
+#電腦上有沒有這個檔案
+if [ ! -d "$file_dir" ] #-d只接受資料夾 
+then
+    echo "找不到資料夾"
+    exit 1
+fi
+
+printf "備份中...\n"
+rclone copy "$file_dir" "$REMOTE$name" #rclone copy "從哪裡" "到哪裡"
+
+if [ $? -ne 0 ]
+then 
+    printf "備份失敗\n"
+    echo "$now 備份失敗 $file_dir" >> "$LOG"
+    exit 1
+fi
+
+printf "備份成功\n"
+echo "$now 備份成功 $file_dir" >> "$LOG"
