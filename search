@@ -1,0 +1,25 @@
+#!/bin/sh
+
+echo "請輸入要查詢的關鍵字："
+read -r keyword
+
+if [ -z "$keyword" ]
+then
+    echo "沒輸入關鍵字"
+    exit 1;
+fi
+
+files=$(rclone lsf -R "$REMOTE") #讀取全部檔案
+if [ $? -ne 0 ]
+then
+    echo "搜尋失敗"
+    exit 1
+fi
+
+echo "-------------搜尋結果-------------"
+echo "$files" | grep -i "$keyword" #挑出需要的
+
+if [ $? -ne 0 ]
+then
+    echo "找不到符合的檔案"
+fi
