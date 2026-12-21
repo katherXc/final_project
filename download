@@ -2,16 +2,40 @@
 
 now=$(date "+%Y-%m-%d %H:%M:%S")
 
-#先完成基本的上傳
+#先完成基本的下載
 #後續完成列出選單 直接enter選擇
 
-printf "請輸入雲端檔案名稱："
-read -r file
+files=$(rclone lsf -R --files-only "$REMOTE")
 
-if [ -z "$file" ] #-z=如果 $file 裡面什麼都沒有 就是使用者沒打字
-then 
-    printf "沒有輸入檔名\n"
-    exit 1;
+if [ $? -ne 0 ]
+then
+    echo "無法取得清單"
+    exit 1
+fi
+
+if [ -z "$files" ] #-z檢查文字是不是空的 代表雲端一個檔案都沒有
+then
+    echo "雲端沒有檔案"
+    exit 0
+fi
+
+echo "$files" | cat -n #加上行號
+printf "請輸入號碼："
+read -r num
+
+case "$num" in
+    "" | *[!0-9]*) echo "請輸入數字"
+    #如果沒輸入，或者裡面有不是數字的字，就印請輸入數字
+    exit 1;;
+
+esac
+
+
+file=$(echo "$files" | sed -n "${num}p")
+if [ -z "$file" ]
+then
+    echo "沒有這個號碼"
+    exit 1
 fi
 
 printf "下載中..."

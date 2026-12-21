@@ -9,7 +9,7 @@ then
 fi
 
 echo "時間              大小/類型          名稱"
-echo "$files" | while IFS="|" read -r time size name
+echo "$files" | while IFS="|" read -r time size name 
 do 
     if [ "$size" = "-1" ] #-1代表沒有大小 就是資料夾
     then
