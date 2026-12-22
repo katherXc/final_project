@@ -1,9 +1,10 @@
 #!/bin/sh
 
-now=$(date "+%Y-%m-%d %H:%M:%S")
 
 #先完成基本的下載
 #後續完成列出選單 直接enter選擇
+
+now=$(date "+%Y-%m-%d %H:%M:%S")
 
 files=$(rclone lsf -R --files-only "$REMOTE")
 
@@ -24,7 +25,9 @@ printf "請輸入號碼："
 read -r num
 
 case "$num" in
-    "" | *[!0-9]*) echo "請輸入數字"
+    "" | *[!0-9]*) echo "請輸入數字：" # |是或 
+    #*[!0-9]
+    #* 任意長度的任何內容 !0-9=不是0-9
     #如果沒輸入，或者裡面有不是數字的字，就印請輸入數字
     exit 1;;
 
@@ -32,9 +35,11 @@ esac
 
 
 file=$(echo "$files" | sed -n "${num}p")
-if [ -z "$file" ]
+#sed -n用列處理文字
+#從 $files 這份清單裡取出第 $num 行，存進變數 file。
+if [ -z "$file" ] #file如果是空的的話
 then
-    echo "沒有這個號碼"
+    echo "沒有這個號碼" #因為sed沒有東西印
     exit 1
 fi
 
