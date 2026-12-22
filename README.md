@@ -1,5 +1,6 @@
 # 雲端管理工具
 
+### 注意到老師主機有bsddialog git分支實驗
 
 ## 用 rclone 連 Dropbox 的選單程式
    │~/final-proj/

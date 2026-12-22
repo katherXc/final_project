@@ -1,0 +1,50 @@
+#!/bin/sh
+# 樣本：先選單選數字，選「下載」後，左邊操作、右邊顯示輸出
+# 不會連雲端，只是假裝下載
+
+result="還沒有輸出"
+
+while true
+do
+    # ===== 主選單 =====
+    choice=$(dialog --title "雲端管理工具" --menu "請選擇：" 12 30 2 \
+        1 "下載檔案" \
+        0 "離開" \
+        3>&1 1>&2 2>&3)
+
+    if [ $? -ne 0 ]        # 按 Cancel 或 Esc
+    then
+        break
+    fi
+
+    case "$choice" in
+        1)
+            # ===== 下載畫面：右邊輸出、左邊選檔案 =====
+            while true
+            do
+                num=$(dialog \
+                    --begin 2 40 --title "輸出" --infobox "$result" 12 40 \
+                    --and-widget --keep-window \
+                    --begin 2 2 --title "下載" --menu "選擇檔案：" 12 34 3 \
+                        1 "note 1.txt" \
+                        2 "report.pdf" \
+                        3 "photos/a.jpg" \
+                    3>&1 1>&2 2>&3)
+
+                if [ $? -ne 0 ]    # Cancel：回主選單
+                then
+                    break
+                fi
+
+                # 假裝下載，把結果存起來，下一圈顯示在右邊
+                result="$(date "+%H:%M:%S") 下載了第 $num 個檔案"
+            done
+            ;;
+        0)
+            break
+            ;;
+    esac
+done
+
+clear
+echo "謝謝使用"

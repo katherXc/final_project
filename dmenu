@@ -1,0 +1,175 @@
+#!/bin/sh
+#
+# dmenu - 圖形選單（實驗中，只在 try-bsddialog 分支）
+#   左邊：選單或輸入框
+#   右邊：上一次的輸出
+#   由 cloud 呼叫，PROGDIR、REMOTE、LOG 已經 export
+#   原本的子程式都不用改：答案用管線送進去，輸出收集起來放右邊
+#
+
+# 有 bsddialog 用 bsddialog，沒有就用 dialog
+if command -v bsddialog > /dev/null
+then
+    D=bsddialog
+else
+    D=dialog
+fi
+
+# 依照終端機大小決定兩個框的位置
+rows=$(tput lines 2> /dev/null || echo 24)
+cols=$(tput cols 2> /dev/null || echo 80)
+h=$((rows - 3))          # 框的高度
+lw=36                    # 左邊寬度
+rx=$((lw + 3))           # 右邊從第幾欄開始
+rw=$((cols - rx - 2))    # 右邊寬度
+
+result="還沒有輸出"
+
+# show：右邊畫輸出，左邊放一個框
+#   用法：show 左邊框的參數...
+#   選到的東西印到標準輸出
+show()
+{
+    $D --begin 1 "$rx" --title "輸出" --cr-wrap --no-collapse \
+            --infobox "$result" "$h" "$rw" \
+        --and-widget --keep-window \
+        --begin 1 1 "$@" \
+        3>&1 1>&2 2>&3
+    # 3>&1 1>&2 2>&3：dialog 把選到的東西印在標準錯誤，
+    # 這裡把 1 和 2 對調，$( ) 才接得到
+}
+
+# busy：左邊顯示「處理中」，右邊保留上一次的輸出
+busy()
+{
+    $D --begin 1 "$rx" --title "輸出" --cr-wrap --no-collapse \
+            --infobox "$result" "$h" "$rw" \
+        --and-widget --keep-window \
+        --begin 1 1 --infobox "處理中，請稍候..." 5 "$lw"
+}
+
+# clean：拿掉子程式印的提示（「請輸入...：」）和編號清單
+clean()
+{
+    grep -v '^ *[0-9][0-9]*	' | sed 's/^.*：//'
+}
+
+# run：執行子程式，把答案從管線送進去，輸出存進 result
+#   用法：run 程式名稱 答案1 答案2 ...
+run()
+{
+    prog=$1
+    shift
+    busy
+    result=$(printf '%s\n' "$@" | "$PROGDIR/$prog" 2>&1 | clean)
+}
+
+# pick：列出雲端檔案讓使用者選
+#   選到的號碼放在 sel，清單放在 files
+#   選了回傳 0，取消或失敗回傳 1
+pick()
+{
+    title=$1
+    busy
+    files=$(rclone lsf -R --files-only "$REMOTE" 2>&1)
+    if [ $? -ne 0 ]
+    then
+        result="無法取得清單"
+        return 1
+    fi
+    if [ -z "$files" ]
+    then
+        result="雲端沒有檔案"
+        return 1
+    fi
+
+    # 做成「號碼 檔名 號碼 檔名 ...」給選單用
+    set --
+    n=0
+    while IFS= read -r f
+    do
+        n=$((n + 1))
+        set -- "$@" "$n" "$f"
+    done <<EOF
+$files
+EOF
+
+    sel=$(show --title "$title" --menu "選擇檔案：" "$h" "$lw" $((h - 7)) "$@")
+}
+
+# 主選單
+while true
+do
+    choice=$(show --title "雲端管理工具" --menu "請選擇：" "$h" "$lw" 8 \
+        1 "列出檔案" \
+        2 "上傳檔案" \
+        3 "下載檔案" \
+        4 "刪除檔案" \
+        5 "查看紀錄" \
+        6 "搜尋檔案" \
+        7 "備份資料夾" \
+        0 "離開")
+
+    if [ $? -ne 0 ]        # 按 Cancel 或 Esc
+    then
+        break
+    fi
+
+    case "$choice" in
+        1)
+            run list
+            ;;
+        2)
+            path=$(show --title "上傳檔案" --inputbox "檔案路徑：" 8 "$lw" "$HOME/")
+            if [ $? -eq 0 ]
+            then
+                run upload "$path"
+            fi
+            ;;
+        3)
+            pick "下載檔案"
+            if [ $? -eq 0 ]
+            then
+                run download "$sel"
+            fi
+            ;;
+        4)
+            pick "刪除檔案"
+            if [ $? -eq 0 ]
+            then
+                name=$(echo "$files" | sed -n "${sel}p")
+                show --title "確認" --yesno "確定要刪除\n$name\n嗎？" 8 "$lw"
+                if [ $? -eq 0 ]
+                then
+                    run remove "$sel" y
+                else
+                    result="已取消"
+                fi
+            fi
+            ;;
+        5)
+            run showlog
+            ;;
+        6)
+            keyword=$(show --title "搜尋檔案" --inputbox "關鍵字：" 8 "$lw")
+            if [ $? -eq 0 ]
+            then
+                run search "$keyword"
+            fi
+            ;;
+        7)
+            path=$(show --title "備份資料夾" --inputbox "資料夾路徑：" 8 "$lw" "$HOME/")
+            if [ $? -eq 0 ]
+            then
+                run backup "$path"
+            fi
+            ;;
+        0)
+            break
+            ;;
+    esac
+done
+
+clear
+echo "謝謝使用"
+exit 0

@@ -16,6 +16,17 @@ export PROGDIR REMOTE LOG
 "$PROGDIR/check" || exit 1
 #檢查環境 失敗就結束 check程式
 
+#有 bsddialog 或 dialog 就用圖形選單（實驗中）
+#想用原本的文字選單：./cloud -t
+if [ "$1" != "-t" ]
+then
+    if command -v bsddialog > /dev/null || command -v dialog > /dev/null
+    then
+        "$PROGDIR/dmenu"
+        exit 0
+    fi
+fi
+
 
 #選單
 while true

@@ -35,7 +35,7 @@ esac
 
 
 file=$(echo "$files" | sed -n "${num}p")
-#sed -n用列處理文字
+#sed -n用列處理文字 印出檔案名稱
 #從 $files 這份清單裡取出第 $num 行，存進變數 file。
 if [ -z "$file" ] #file如果是空的的話
 then
@@ -43,7 +43,7 @@ then
     exit 1
 fi
 
-printf "下載中..."
+echo "下載中..."
 rclone copy "$REMOTE$file" "$PROGDIR/downloads" #從雲端到本機
 
 if [ $? -ne 0 ]
