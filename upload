@@ -1,7 +1,14 @@
 #!/bin/sh
 
-printf "請輸入檔案路徑："
-read -r file
+file=$(dialog --title "上傳檔案" --inputbox "請輸入檔案路徑：" 8 60 \
+    3>&1 1>&2 2>&3)
+if [ $? -ne 0 ]
+then
+    clear
+    echo "已取消"
+    exit 1
+fi
+clear
 
 now=$(date "+%Y-%m-%d %H:%M:%S")
 file=$(echo "$file" | sed "s/^'//; s/'\$//") #去掉前後''

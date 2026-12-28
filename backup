@@ -1,7 +1,14 @@
 #!/bin/sh
 
-printf "請輸入要備份的資料夾路徑："
-read -r file_dir
+file_dir=$(dialog --title "備份資料夾" --inputbox "請輸入檔案路徑：" 8 60 \
+    3>&1 1>&2 2>&3)
+if [ $? -ne 0 ]
+then
+    clear
+    echo "已取消"
+    exit 1
+fi
+clear
 
 name="back_$(date "+%Y%m%d_%H%M%S")"
 now=$(date "+%Y-%m-%d %H:%M:%S")

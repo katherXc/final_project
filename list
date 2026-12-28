@@ -20,4 +20,5 @@ do
 done
 
 echo "-------總計-------"
-rclone size "$REMOTE"
+rclone size "$REMOTE" | sed "s/Total objects:/檔案數量：/; s/Total size:/總大小：/"
+

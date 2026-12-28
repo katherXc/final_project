@@ -18,3 +18,5 @@ choice=$(dialog --title "雲端管理工具" --menu "請選擇：" 16 40 8 \
 
     echo "$choice" #回傳
 
+
+
