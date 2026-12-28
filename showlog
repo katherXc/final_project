@@ -6,4 +6,5 @@ then
     exit 0
 fi
 echo "--------最近10筆紀錄--------"
-tail -n 10 "$LOG"
+showlog=$(tail -n 10 "$LOG")
+dialog --title "結果" --msgbox "已取消：$showlog" 60 80

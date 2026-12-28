@@ -1,15 +1,18 @@
 #!/bin/sh
 
-files=$(rclone lsf --format "tsp" --separator "|" "$REMOTE")
+out="$PROGDIR/result.txt"
+
+files=$(rclone lsf -R --format "tsp" --separator "|" "$REMOTE")
 
 if [ $? -ne 0 ]
 then 
-    printf "列出失敗"
+    dialog --title "錯誤" --msgbox "列出失敗" 8 60
     exit 1;
 fi
 
-echo "時間              大小/類型          名稱"
-echo "$files" | while IFS="|" read -r time size name 
+echo "時間              大小/類型          名稱" > "$out" #寫入out暫存
+
+echo "$files" | LC_ALL=C sort -t "|" -k 3 | while IFS="|" read -r time size name 
 do 
     if [ "$size" = "-1" ] #-1代表沒有大小 就是資料夾
     then
@@ -17,8 +20,12 @@ do
         size="-" #資料夾沒大小
     fi
     printf "%-20s %-10s %s\n" "$time" "$size" "$name"
-done
+done >> "$out" #接在後面，避免覆蓋
 
-echo "-------總計-------"
-rclone size "$REMOTE" | sed "s/Total objects:/檔案數量：/; s/Total size:/總大小：/"
+echo "-------總計-------" >> "$out" #接在後面，避免覆蓋
+rclone size "$REMOTE" | sed "s/Total objects:/檔案數量：/; s/Total size:/總大小：/" >> "$out" #接在後面，避免覆蓋
 
+dialog --title "檔案清單" --textbox "$out" 20 75
+#--textbox原因是避免排版問題
+
+rm "$out" #刪除暫存

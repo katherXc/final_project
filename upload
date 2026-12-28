@@ -5,7 +5,7 @@ file=$(dialog --title "上傳檔案" --inputbox "請輸入檔案路徑：" 8 60 
 if [ $? -ne 0 ]
 then
     clear
-    echo "已取消"
+    dialog --title "提示" --msgbox "已取消" 8 60
     exit 1
 fi
 clear

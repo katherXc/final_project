@@ -1,11 +1,11 @@
 #!/bin/sh
 
-file_dir=$(dialog --title "備份資料夾" --inputbox "請輸入檔案路徑：" 8 60 \
+file_=$(dialog --title "備份資料夾" --inputbox "請輸入檔案路徑：" 8 60 \
     3>&1 1>&2 2>&3)
 if [ $? -ne 0 ]
 then
     clear
-    echo "已取消"
+    dialog --title "提示" --msgbox "已取消" 8 60
     exit 1
 fi
 clear
@@ -17,7 +17,7 @@ file_dir=$(echo "$file_dir" | sed "s/^'//; s/'\$//") #去掉前後''
 #電腦上有沒有這個檔案
 if [ ! -d "$file_dir" ] #-d只接受資料夾 
 then
-    echo "找不到資料夾"
+    dialog --title "錯誤" --msgbox "找不到資料夾" 8 60
     exit 1
 fi
 
@@ -26,10 +26,10 @@ rclone copy "$file_dir" "$REMOTE$name" #rclone copy "從哪裡" "到哪裡"
 
 if [ $? -ne 0 ]
 then 
-    printf "備份失敗\n"
+   dialog --title "錯誤" --msgbox "備份失敗" 8 60
     echo "$now 備份失敗 $file_dir" >> "$LOG"
     exit 1
 fi
 
-printf "備份成功\n"
+dialog --title "提示" --msgbox "備份成功" 8 60
 echo "$now 備份成功 $file_dir" >> "$LOG"

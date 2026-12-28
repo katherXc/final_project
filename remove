@@ -6,16 +6,20 @@ files=$(rclone lsf -R --files-only "$REMOTE")
 
 if [ $? -ne 0 ]
 then
-    echo "無法取得清單"
+    dialog --title "錯誤" --msgbox "無法取得清單" 8 60
     exit 1
 fi
 
-echo "$files" | cat -n
-printf "請輸入號碼："
-read -r num
+list=$(echo "$files" | cat -n)
+num=$(dialog --title "刪除檔案" --inputbox "$list 請輸入號碼：" 20 70 3>&1 1>&2 2>&3 )
+
+if [ $? -ne 0 ]
+then
+    exit 0
+fi
 
 case "$num" in
-    "" | *[!0-9]*) echo "請輸入數字"
+    "" | *[!0-9]*) dialog --title "錯誤" --msgbox "無法取得清單" 8 60
     exit 1;;
 esac
 
@@ -23,16 +27,17 @@ file=$(echo "$files" | sed -n "${num}p")
 
 if [ -z "$file" ]
 then
-    echo "沒有這個號碼"
+    dialog --title "錯誤" --msgbox "沒有這個號碼" 8 60
     exit 1
 fi
 
+#dialog確認
 dialog --title "確認" --yesno "確定要刪除 $file 嗎？" 8 60
 
-if [ $? -ne 0 ]
+if [ $? -ne 0 ] #yes=0略過以下if，no=1 印已取消，esc=255
 then
     clear
-    echo "已取消"
+    dialog --title "結果" --msgbox "已取消：$file" 8 60
     exit 0
 fi
 clear
@@ -41,10 +46,10 @@ rclone deletefile "$REMOTE$file"
 
 if [ $? -ne 0 ]
 then
-    echo "刪除失敗"
+    dialog --title "結果" --msgbox "刪除失敗" 8 60
     echo "$now 刪除失敗 $file" >> "$LOG"
     exit 1
 fi
 
-echo "刪除成功"
+dialog --title "結果" --msgbox "刪除成功" 8 60
 echo "$now 刪除成功 $file" >> "$LOG"

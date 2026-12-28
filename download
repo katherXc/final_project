@@ -20,9 +20,16 @@ then
     exit 0
 fi
 
-echo "$files" | cat -n #加上行號
-printf "請輸入號碼："
-read -r num
+list=$(echo "$files" | cat -n) #加上行號
+num=$(dialog --title "下載檔案" --inputbox "$list
+請輸入號碼：" 20 70 3>&1 1>&2 2>&3)
+
+if [ $? -ne 0 ]
+then
+    exit 0
+fi
+
+
 
 case "$num" in
     "" | *[!0-9]*) echo "請輸入數字：" # |是或 

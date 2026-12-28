@@ -23,10 +23,11 @@ then
     exit 1
 fi
 
-echo "-------------搜尋結果-------------"
-echo "$files" | grep -i "$keyword" #挑出需要的
+found=$(echo "$files" | grep -i "$keyword") #挑出需要的
 
 if [ $? -ne 0 ]
 then
-    echo "找不到符合的檔案"
+    found="找不到符合的檔案"
 fi
+
+dialog --title "搜尋結果" --msgbox "$found" 20 70
