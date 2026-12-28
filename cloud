@@ -36,7 +36,11 @@ do
         5) "$PROGDIR/showlog" ;;
         6) "$PROGDIR/search" ;;
         7) "$PROGDIR/backup" ;;
-        0)printf "謝謝使用\n"
+        0)  echo "reset" | bash
+            printf '\033[1;31m'
+            cat art.txt
+            printf '\033[0m'
+            printf "謝謝使用\n"
             exit 0;;
 
         "") printf "請輸入選項\n";;

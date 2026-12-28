@@ -27,15 +27,15 @@ then
     exit 1
 fi
 
-printf "確定要刪除 %s 嗎？(y/n)： " "$file"
-read -r answer
+dialog --title "確認" --yesno "確定要刪除 $file 嗎？" 8 60
 
-if [ "$answer" != "y" ] 
-# "" != ""[: !=: unary operator expected 左右兩邊各一邊才能比對
+if [ $? -ne 0 ]
 then
+    clear
     echo "已取消"
     exit 0
 fi
+clear
 
 rclone deletefile "$REMOTE$file"
 
