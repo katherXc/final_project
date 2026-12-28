@@ -1,6 +1,6 @@
 #!/bin/sh
 
-file_dir=$(dialog --title "備份資料夾" --inputbox "請輸入檔案路徑：" 8 60 \
+file_dir=$(dialog --title "備份資料夾" --inputbox "請輸入資料夾路徑：" 8 60 \
     3>&1 1>&2 2>&3)
 if [ $? -ne 0 ]
 then

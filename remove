@@ -11,7 +11,8 @@ then
 fi
 
 list=$(echo "$files" | cat -n)
-num=$(dialog --title "刪除檔案" --inputbox "$list 請輸入號碼：" 20 70 3>&1 1>&2 2>&3 )
+num=$(dialog --title "刪除檔案" --inputbox "$list
+請輸入號碼：" 20 70 3>&1 1>&2 2>&3 )
 
 if [ $? -ne 0 ]
 then

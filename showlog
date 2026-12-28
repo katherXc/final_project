@@ -7,4 +7,4 @@ then
 fi
 echo "--------最近10筆紀錄--------"
 showlog=$(tail -n 10 "$LOG")
-dialog --title "結果" --msgbox "已取消：$showlog" 30 80
+dialog --title "最近十筆紀錄" --msgbox "已取消：$showlog" 30 75

@@ -10,15 +10,20 @@ then
     exit 1;
 fi
 
-echo "時間              大小/類型          名稱" > "$out" #寫入out暫存
+echo "時間                 類型    大小     名稱" > "$out" #寫入out暫存
 
 echo "$files" | LC_ALL=C sort -t "|" -k 3 | while IFS="|" read -r time size name 
 do 
     if [ "$size" = "-1" ] #-1代表沒有大小 就是資料夾
     then
+        type="資料夾"
         time="-" #如果是資料夾就換成-
         size="-" #資料夾沒大小
+    else
+        type="檔案  "
+        if [ $size]
     fi
+    
     printf "%-20s %-10s %s\n" "$time" "$size" "$name"
 done >> "$out" #接在後面，避免覆蓋
 
