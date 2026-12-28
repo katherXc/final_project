@@ -17,20 +17,15 @@ export PROGDIR REMOTE LOG
 #檢查環境 失敗就結束 check程式
 
 
-#選單
+#邏輯選單
 while true
-do
-    printf "=====雲端管理工具=====\n" 
-    printf "1. 列出檔案\n"
-    printf "2. 上傳檔案\n"
-    printf "3. 下載檔案\n"
-    printf "4. 刪除檔案\n"
-    printf "5. 查看日誌\n"
-    printf "6. 搜尋檔案\n"
-    printf "7. 備份資料夾\n"
-    printf "0. 離開\n"
-    printf "請選擇："
-    read -r choice #-r當普通字
+do  
+    choice=$("$PROGDIR/menu")
+    if [ $? -ne 0 ]
+    then
+        choice=0 #直接結束
+    fi
+    clear
 
     case "$choice"
     in
@@ -48,4 +43,7 @@ do
 
         *) printf "沒有這個選項：%s\n" "$choice";;
     esac
+
+    printf "按ENTER回選單"
+    read -r answer
 done
