@@ -2,7 +2,7 @@
 
 out="$PROGDIR/result.txt"
 
-files=$(rclone lsf -R --format "tsp" --separator "|" "$REMOTE")
+rclone tree "$REMOTE" > "$out"
 
 if [ $? -ne 0 ]
 then 
@@ -10,20 +10,7 @@ then
     exit 1;
 fi
 
-echo "時間              大小/類型          名稱" > "$out" #寫入out暫存
 
-echo "$files" | LC_ALL=C sort -t "|" -k 3 | while IFS="|" read -r time size name 
-do 
-    if [ "$size" = "-1" ] #-1代表沒有大小 就是資料夾
-    then
-        time="-" #如果是資料夾就換成-
-        size="-" #資料夾沒大小
-    fi
-    printf "%-20s %-10s %s\n" "$time" "$size" "$name"
-done >> "$out" #接在後面，避免覆蓋
-
-echo "-------總計-------" >> "$out" #接在後面，避免覆蓋
-rclone size "$REMOTE" | sed "s/Total objects:/檔案數量：/; s/Total size:/總大小：/" >> "$out" #接在後面，避免覆蓋
 
 dialog --title "檔案清單" --textbox "$out" 20 75
 #--textbox原因是避免排版問題
