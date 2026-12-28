@@ -19,7 +19,7 @@ then
 fi
 
 case "$num" in
-    "" | *[!0-9]*) dialog --title "錯誤" --msgbox "無法取得清單" 8 60
+    "" | *[!0-9]*) dialog --title "錯誤" --msgbox "請輸入數字" 8 60
     exit 1;;
 esac
 

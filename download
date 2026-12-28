@@ -10,13 +10,13 @@ files=$(rclone lsf -R --files-only "$REMOTE")
 
 if [ $? -ne 0 ]
 then
-    echo "無法取得清單"
+    dialog --title "錯誤" --msgbox "無法取得清單" 8 60
     exit 1
 fi
 
 if [ -z "$files" ] #-z檢查文字是不是空的 代表雲端一個檔案都沒有
 then
-    echo "雲端沒有檔案"
+    dialog --title "錯誤" --msgbox "雲端沒有檔案" 8 60
     exit 0
 fi
 
@@ -32,7 +32,7 @@ fi
 
 
 case "$num" in
-    "" | *[!0-9]*) echo "請輸入數字：" # |是或 
+    "" | *[!0-9]*) dialog --title "錯誤" --msgbox "請輸入數字" 8 60 # |是或 
     #*[!0-9]
     #* 任意長度的任何內容 !0-9=不是0-9
     #如果沒輸入，或者裡面有不是數字的字，就印請輸入數字
@@ -46,7 +46,7 @@ file=$(echo "$files" | sed -n "${num}p")
 #從 $files 這份清單裡取出第 $num 行，存進變數 file。
 if [ -z "$file" ] #file如果是空的的話
 then
-    echo "沒有這個號碼" #因為sed沒有東西印
+    dialog --title "錯誤" --msgbox "沒有這個號碼" 8 60 #因為sed沒有東西印
     exit 1
 fi
 
@@ -55,10 +55,10 @@ rclone copy "$REMOTE$file" "$PROGDIR/downloads" #從雲端到本機
 
 if [ $? -ne 0 ]
 then
-    echo "下載失敗"
+    dialog --title "錯誤" --msgbox "下載失敗" 8 60
     echo "$now 下載失敗 $file" >> "$LOG"
     exit 1
 fi
 
-printf "下載成功，檔案在 $PROGDIR/downloads\n"
+dialog --title "提示" --msgbox "下載成功，檔案在 $PROGDIR/downloads" 8 60
 echo "$now 下載成功 $file" >> "$LOG"

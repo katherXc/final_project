@@ -5,21 +5,20 @@ keyword=$(dialog --title "搜尋檔案" --inputbox "請輸入關鍵字：" 8 60 
 if [ $? -ne 0 ]
 then
     clear
-    echo "已取消"
     exit 1
 fi
 clear
 
 if [ -z "$keyword" ]
 then
-    echo "沒輸入關鍵字"
+    dialog --title "提示" --msgbox "沒輸入關鍵字" 8 60
     exit 1;
 fi
 
 files=$(rclone lsf -R "$REMOTE") #讀取全部檔案
 if [ $? -ne 0 ]
 then
-    echo "搜尋失敗"
+    dialog --title "錯誤" --msgbox "搜尋失敗" 8 60
     exit 1
 fi
 

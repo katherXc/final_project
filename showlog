@@ -2,9 +2,9 @@
 
 if [ ! -s "$LOG" ] #-s檔案存在
 then
-    echo "目前沒有紀錄"
+    dialog --title "提示" --msgbox "目前沒有紀錄" 8 60
     exit 0
 fi
 echo "--------最近10筆紀錄--------"
 showlog=$(tail -n 10 "$LOG")
-dialog --title "結果" --msgbox "已取消：$showlog" 60 80
+dialog --title "結果" --msgbox "已取消：$showlog" 30 80
