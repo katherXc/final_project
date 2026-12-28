@@ -1,10 +1,12 @@
 #!/bin/sh
 #
 # dmenu - 圖形選單（實驗中，只在 try-bsddialog 分支）
-#   左邊：選單或輸入框
-#   右邊：上一次的輸出
+#   上面：選單或輸入框
+#   下面：上一次的輸出
 #   由 cloud 呼叫，PROGDIR、REMOTE、LOG 已經 export
-#   原本的子程式都不用改：答案用管線送進去，輸出收集起來放右邊
+#   其他功能：答案用管線送給原本的子程式，輸出收集起來放下面
+#   下載、刪除：直接用選到的檔名執行，不送號碼給子程式，
+#   因為 rclone 每次列出的順序可能不同，重抓清單號碼會對錯檔案
 #
 
 # 有 bsddialog 用 bsddialog，沒有就用 dialog
@@ -18,20 +20,20 @@ fi
 # 依照終端機大小決定兩個框的位置
 rows=$(tput lines 2> /dev/null || echo 24)
 cols=$(tput cols 2> /dev/null || echo 80)
-h=$((rows - 3))          # 框的高度
-lw=36                    # 左邊寬度
-rx=$((lw + 3))           # 右邊從第幾欄開始
-rw=$((cols - rx - 2))    # 右邊寬度
+w=$((cols - 4))          # 兩個框的寬度
+th=15                    # 上面的高度（剛好放得下 8 個選項）
+by=$((th + 2))           # 下面從第幾行開始
+bh=$((rows - by - 1))    # 下面的高度
 
 result="還沒有輸出"
 
-# show：右邊畫輸出，左邊放一個框
-#   用法：show 左邊框的參數...
+# show：下面畫輸出，上面放一個框
+#   用法：show 上面框的參數...
 #   選到的東西印到標準輸出
 show()
 {
-    $D --begin 1 "$rx" --title "輸出" --cr-wrap --no-collapse \
-            --infobox "$result" "$h" "$rw" \
+    $D --begin "$by" 1 --title "輸出" --cr-wrap --no-collapse \
+            --infobox "$result" "$bh" "$w" \
         --and-widget --keep-window \
         --begin 1 1 "$@" \
         3>&1 1>&2 2>&3
@@ -39,13 +41,13 @@ show()
     # 這裡把 1 和 2 對調，$( ) 才接得到
 }
 
-# busy：左邊顯示「處理中」，右邊保留上一次的輸出
+# busy：上面顯示「處理中」，下面保留上一次的輸出
 busy()
 {
-    $D --begin 1 "$rx" --title "輸出" --cr-wrap --no-collapse \
-            --infobox "$result" "$h" "$rw" \
+    $D --begin "$by" 1 --title "輸出" --cr-wrap --no-collapse \
+            --infobox "$result" "$bh" "$w" \
         --and-widget --keep-window \
-        --begin 1 1 --infobox "處理中，請稍候..." 5 "$lw"
+        --begin 1 1 --infobox "處理中，請稍候..." 5 "$w"
 }
 
 # clean：拿掉子程式印的提示（「請輸入...：」）和編號清單
@@ -65,7 +67,7 @@ run()
 }
 
 # pick：列出雲端檔案讓使用者選
-#   選到的號碼放在 sel，清單放在 files
+#   選到的檔名放在 name
 #   選了回傳 0，取消或失敗回傳 1
 pick()
 {
@@ -94,13 +96,32 @@ pick()
 $files
 EOF
 
-    sel=$(show --title "$title" --menu "選擇檔案：" "$h" "$lw" $((h - 7)) "$@")
+    sel=$(show --title "$title" --menu "選擇檔案：" "$th" "$w" $((th - 7)) "$@")
+    if [ $? -ne 0 ]
+    then
+        return 1
+    fi
+    name=$(echo "$files" | sed -n "${sel}p")
+    [ -n "$name" ]       # 有檔名才算成功
+}
+
+# finish：依照 rclone 的結果寫訊息和紀錄
+#   用法：finish $? 動作
+finish()
+{
+    if [ "$1" -eq 0 ]
+    then
+        result="$2成功：$name"
+    else
+        result="$2失敗：$name"
+    fi
+    echo "$(date "+%Y-%m-%d %H:%M:%S") ${result%%：*} $name" >> "$LOG"
 }
 
 # 主選單
 while true
 do
-    choice=$(show --title "雲端管理工具" --menu "請選擇：" "$h" "$lw" 8 \
+    choice=$(show --title "雲端管理工具" --menu "請選擇：" "$th" "$w" 8 \
         1 "列出檔案" \
         2 "上傳檔案" \
         3 "下載檔案" \
@@ -120,7 +141,7 @@ do
             run list
             ;;
         2)
-            path=$(show --title "上傳檔案" --inputbox "檔案路徑：" 8 "$lw" "$HOME/")
+            path=$(show --title "上傳檔案" --inputbox "檔案路徑：" 8 "$w" "$HOME/")
             if [ $? -eq 0 ]
             then
                 run upload "$path"
@@ -130,18 +151,21 @@ do
             pick "下載檔案"
             if [ $? -eq 0 ]
             then
-                run download "$sel"
+                busy
+                rclone copy "$REMOTE$name" "$PROGDIR/downloads" 2> /dev/null
+                finish $? 下載
             fi
             ;;
         4)
             pick "刪除檔案"
             if [ $? -eq 0 ]
             then
-                name=$(echo "$files" | sed -n "${sel}p")
-                show --title "確認" --yesno "確定要刪除\n$name\n嗎？" 8 "$lw"
+                show --title "確認" --yesno "確定要刪除\n$name\n嗎？" 8 "$w"
                 if [ $? -eq 0 ]
                 then
-                    run remove "$sel" y
+                    busy
+                    rclone deletefile "$REMOTE$name" 2> /dev/null
+                    finish $? 刪除
                 else
                     result="已取消"
                 fi
@@ -151,14 +175,14 @@ do
             run showlog
             ;;
         6)
-            keyword=$(show --title "搜尋檔案" --inputbox "關鍵字：" 8 "$lw")
+            keyword=$(show --title "搜尋檔案" --inputbox "關鍵字：" 8 "$w")
             if [ $? -eq 0 ]
             then
                 run search "$keyword"
             fi
             ;;
         7)
-            path=$(show --title "備份資料夾" --inputbox "資料夾路徑：" 8 "$lw" "$HOME/")
+            path=$(show --title "備份資料夾" --inputbox "資料夾路徑：" 8 "$w" "$HOME/")
             if [ $? -eq 0 ]
             then
                 run backup "$path"
