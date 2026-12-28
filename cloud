@@ -30,12 +30,13 @@ do
     case "$choice"
     in
         1) "$PROGDIR/list" ;;
-        2) "$PROGDIR/upload" ;;
-        3) "$PROGDIR/download" ;;
-        4) "$PROGDIR/remove" ;;
-        5) "$PROGDIR/showlog" ;;
-        6) "$PROGDIR/search" ;;
-        7) "$PROGDIR/backup" ;;
+        2) "$PROGDIR/showtree" ;;
+        3) "$PROGDIR/upload" ;;
+        4) "$PROGDIR/download" ;;
+        5) "$PROGDIR/remove" ;;
+        6) "$PROGDIR/showlog" ;;
+        7) "$PROGDIR/search" ;;
+        8) "$PROGDIR/backup" ;;
         0)  printf "\033[0m"
             clear
             printf '\033[1;31m'
@@ -49,6 +50,6 @@ do
         *) printf "沒有這個選項：%s\n" "$choice";;
     esac
 
-    printf "按ENTER回選單"
+    #printf "按ENTER回選單"
     read -r answer
 done

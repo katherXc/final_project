@@ -1,0 +1,18 @@
+#!/bin/sh
+
+out="$PROGDIR/result.txt"
+
+tree=$(rclone tree "$REMOTE")
+
+if [ $? -ne 0 ]
+then 
+    dialog --title "錯誤" --msgbox "列出失敗" 8 60
+    exit 1;
+fi
+
+echo "$tree" | sed '$s/directories/個資料夾/; $s/files/個檔案/' > "$out"
+
+dialog --title "檔案清單" --textbox "$out" 20 75
+#--textbox原因是避免排版問題
+
+rm "$out" #刪除暫存
