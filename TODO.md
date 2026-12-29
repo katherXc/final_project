@@ -14,7 +14,7 @@
 [x]├── backup        一鍵備份
 [ ]├── README.txt    說明文件 ← 正在製作
 [x]└── transfer.log  紀錄檔（check自動建立）
-
+[x]└── TODO.md       待辦清單
 想法
 list
 rclone lsf --format "tsp" --separator " " "$REMOTE" 

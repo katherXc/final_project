@@ -21,16 +21,27 @@ do
         size="-" #資料夾沒大小
     else
         type="檔案  "
-        if [ $size]
+        if [ $size -ge 1073741824 ] #有超過1GB嗎
+        then
+            size="$((size/1073741824)) GB"
+        elif [ $size -ge 1048576 ]
+        then
+            size="$((size/1048576)) MB" #有超過1MB嗎
+        elif [ $size -ge 1024 ]
+        then
+            size="$(($size / 1024)) KB" #有超過1KB嗎
+        else
+            size="$size B" #BIT
+        fi
     fi
-    
-    printf "%-20s %-10s %s\n" "$time" "$size" "$name"
+    #% 這裡放一個 $拿變數的值
+    printf "%-19s %s %-7s %s\n" "$time" "$type" "$size" "$name"
 done >> "$out" #接在後面，避免覆蓋
 
 echo "-------總計-------" >> "$out" #接在後面，避免覆蓋
 rclone size "$REMOTE" | sed "s/Total objects:/檔案數量：/; s/Total size:/總大小：/" >> "$out" #接在後面，避免覆蓋
 
-dialog --title "檔案清單" --textbox "$out" 20 75
+dialog --title "檔案清單" --textbox "$out" 20 90
 #--textbox原因是避免排版問題
 
 rm "$out" #刪除暫存
