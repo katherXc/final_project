@@ -10,9 +10,14 @@ then
     exit 1
 fi
 
-list=$(echo "$files" | cat -n)
-num=$(dialog --title "刪除檔案" --inputbox "$list
-請輸入號碼：" 20 70 3>&1 1>&2 2>&3 )
+#只用換行來切 檔名有空格也不會斷開 
+IFS='
+' 
+#sed= 在每一行文字的「上方」多印出一行數字，代表該行的行號
+list=$(echo "$files" | sed =)
+num=$(dialog --title "刪除檔案" --menu "請選擇檔案：" 20 70 12 $list 3>&1 1>&2 2>&3)
+#把選到的號碼存進num
+
 
 if [ $? -ne 0 ]
 then

@@ -3,7 +3,6 @@
 
 #先完成基本的下載
 #後續完成列出選單 直接enter選擇
-
 now=$(date "+%Y-%m-%d %H:%M:%S")
 
 files=$(rclone lsf -R --files-only "$REMOTE")
@@ -20,9 +19,10 @@ then
     exit 0
 fi
 
-list=$(echo "$files" | cat -n) #加上行號
-num=$(dialog --title "下載檔案" --inputbox "$list
-請輸入號碼：" 20 70 3>&1 1>&2 2>&3)
+IFS='
+'          #只用換行來切 檔名有空格也不會斷開    $list 沒加引號 shell 從換行切開
+list=$(echo "$files" | sed =)
+num=$(dialog --title "下載檔案" --menu "請選擇檔案：" 20 70 12 $list 3>&1 1>&2 2>&3)
 
 if [ $? -ne 0 ]
 then
