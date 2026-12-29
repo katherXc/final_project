@@ -55,6 +55,6 @@ cd ~/final-proj
 
 六、參考資料與 AI 使用說明
 參考資料：課本、rclone 官方文件
-AI 使用：Claude 學習語法、找錯誤和測試程式，有些程式片段
+AI 使用：Claude 學習語法、找錯誤和測試程式，有些程式片段是參考 AI 的
 try-bsddialog 分支是 AI 幫忙做dialog實驗，沒有用在最後的版本。
 
