@@ -20,7 +20,7 @@ rclone（已設定名稱為 dropbox 的 remote）、dialog
 cd ~/final-proj
 ./cloud
 
-四、功能說明
+五、功能說明
 
 1. 列出檔案（list）
    列出雲端上所有的檔案和資料夾，包含時間、類型、大小和名稱。
@@ -53,7 +53,7 @@ cd ~/final-proj
    所以每次備份都會分開放，不會蓋掉舊的。
 
 
-五、參考資料與 AI 使用說明
+六、參考資料與 AI 使用說明
 參考資料：課本、rclone 官方文件
 AI 使用：Claude 學習語法、找錯誤和測試程式，有些程式片段
 try-bsddialog 分支是 AI 幫忙做dialog實驗，沒有用在最後的版本。
